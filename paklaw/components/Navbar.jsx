@@ -4,27 +4,33 @@ import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
 
 const navLinks = [
-  { label: "Home", to: "/" },
-  { label: "Upload Document", to: "/upload" },
-  { label: "AI Chatbot", to: "/chatbot" },
+  { label: "Home",           to: "/" },
+  { label: "Upload Document",to: "/upload" },
+  { label: "AI Chatbot",     to: "/chatbot" },
   { label: "Legal Guidance", to: "/guidance" },
-  { label: "Find Lawyers", to: "/lawyers" },
-  { label: "Case History", to: "/history" },
+  { label: "Find Lawyers",   to: "/lawyers" },
+  { label: "Case History",   to: "/history" },
 ];
 
 export default function Navbar() {
-  const { dark, setDark } = useTheme();
-  const { user, logout } = useAuth();
-  const location = useLocation();
+  const { dark, toggleTheme } = useTheme();
+  const { user, logout }      = useAuth();
+  const location  = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
 
+  // Scroll fix — click hone par page top pe nahi jayega
+  const handleNavClick = () => {
+    setMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b border-green-200/30 dark:border-green-900/30 bg-white/80 dark:bg-gray-950/80 transition-colors duration-300">
+    <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b border-green-200/30 dark:border-green-900/30 bg-white/90 dark:bg-gray-950/90 transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
 
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 group">
+          <Link to="/" onClick={handleNavClick} className="flex items-center gap-2.5 group">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-green-500 to-emerald-700 flex items-center justify-center shadow-lg shadow-green-500/30">
               <span className="text-white font-bold text-base">⚖</span>
             </div>
@@ -34,12 +40,13 @@ export default function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop Nav */}
+          {/* Desktop Nav Links */}
           <div className="hidden lg:flex items-center gap-1">
             {navLinks.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
+                onClick={handleNavClick}
                 className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                   location.pathname === link.to
                     ? "bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300"
@@ -53,29 +60,35 @@ export default function Navbar() {
 
           {/* Right Side */}
           <div className="flex items-center gap-3">
-            {/* Dark/Light Toggle */}
+
+            {/* ✅ Dark/Light Toggle — Fixed */}
             <button
-              onClick={() => setDark(!dark)}
-              className="relative w-14 h-7 rounded-full focus:outline-none focus:ring-2 focus:ring-green-500/50"
-              style={{ background: dark ? "#166534" : "#d1fae5" }}
-              aria-label="Toggle theme"
+              onClick={toggleTheme}
+              type="button"
+              aria-label="Toggle dark mode"
+              className="relative w-14 h-7 rounded-full focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:ring-offset-1 shrink-0"
+              style={{
+                backgroundColor: dark ? "#166534" : "#d1fae5",
+                transition: "background-color 0.3s ease",
+              }}
             >
               <span
-                className="absolute top-1 left-1 w-5 h-5 rounded-full shadow-md flex items-center justify-center text-[11px] transition-all duration-300"
+                className="absolute top-1 left-1 w-5 h-5 rounded-full shadow-md flex items-center justify-center text-[11px]"
                 style={{
-                  transform: dark ? "translateX(28px)" : "translateX(0)",
-                  background: dark ? "#22c55e" : "#ffffff",
+                  transform: dark ? "translateX(28px)" : "translateX(0px)",
+                  transition: "transform 0.3s ease",
+                  backgroundColor: dark ? "#22c55e" : "#ffffff",
                 }}
               >
                 {dark ? "🌙" : "☀️"}
               </span>
             </button>
 
-            {/* Authentication Buttons - Updated with user check */}
+            {/* Auth Buttons */}
             {user ? (
               <div className="hidden sm:flex items-center gap-3">
                 <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                  👤 {user.name?.split(" ")[0] || user.name || "User"}
+                  👤 {user.name?.split(" ")[0]}
                 </span>
                 <button
                   onClick={logout}
@@ -86,16 +99,12 @@ export default function Navbar() {
               </div>
             ) : (
               <>
-                <Link
-                  to="/login"
-                  className="hidden sm:block px-4 py-1.5 text-sm font-medium text-green-700 dark:text-green-400 border border-green-300 dark:border-green-700 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/30 transition-colors"
-                >
+                <Link to="/login" onClick={handleNavClick}
+                  className="hidden sm:block px-4 py-1.5 text-sm font-medium text-green-700 dark:text-green-400 border border-green-300 dark:border-green-700 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/30 transition-colors">
                   Login
                 </Link>
-                <Link
-                  to="/register"
-                  className="hidden sm:block px-4 py-1.5 text-sm font-semibold text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors shadow-sm"
-                >
+                <Link to="/register" onClick={handleNavClick}
+                  className="hidden sm:block px-4 py-1.5 text-sm font-semibold text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors shadow-sm">
                   Register
                 </Link>
               </>
@@ -103,10 +112,11 @@ export default function Navbar() {
 
             {/* Hamburger */}
             <button
+              type="button"
               className="lg:hidden p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
               onClick={() => setMenuOpen(!menuOpen)}
             >
-              <div className="space-y-1.5 w-5">
+              <div className="w-5 space-y-1.5">
                 <span className={`block h-0.5 bg-current transition-all duration-300 ${menuOpen ? "rotate-45 translate-y-2" : ""}`} />
                 <span className={`block h-0.5 bg-current transition-all duration-300 ${menuOpen ? "opacity-0" : ""}`} />
                 <span className={`block h-0.5 bg-current transition-all duration-300 ${menuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
@@ -123,7 +133,7 @@ export default function Navbar() {
             <Link
               key={link.to}
               to={link.to}
-              onClick={() => setMenuOpen(false)}
+              onClick={handleNavClick}
               className={`block px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 location.pathname === link.to
                   ? "bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300"
@@ -133,41 +143,25 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
-          
-          {/* Mobile Menu Authentication Buttons - Updated with user check */}
-          {user ? (
-            <div className="flex flex-col gap-2 pt-2">
-              <div className="px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300">
-                👤 {user.name?.split(" ")[0] || user.name || "User"}
-              </div>
-              <button
-                onClick={() => {
-                  logout();
-                  setMenuOpen(false);
-                }}
-                className="py-2 text-center text-sm font-semibold text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-              >
+          <div className="flex gap-2 pt-2">
+            {user ? (
+              <button onClick={logout}
+                className="flex-1 py-2 text-center text-sm font-semibold text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors">
                 Logout
               </button>
-            </div>
-          ) : (
-            <div className="flex gap-2 pt-2">
-              <Link
-                to="/login"
-                onClick={() => setMenuOpen(false)}
-                className="flex-1 py-2 text-center text-sm font-medium text-green-700 dark:text-green-400 border border-green-300 dark:border-green-700 rounded-lg"
-              >
-                Login
-              </Link>
-              <Link
-                to="/register"
-                onClick={() => setMenuOpen(false)}
-                className="flex-1 py-2 text-center text-sm font-semibold text-white bg-green-600 rounded-lg"
-              >
-                Register
-              </Link>
-            </div>
-          )}
+            ) : (
+              <>
+                <Link to="/login" onClick={handleNavClick}
+                  className="flex-1 py-2 text-center text-sm font-medium text-green-700 dark:text-green-400 border border-green-300 dark:border-green-700 rounded-lg">
+                  Login
+                </Link>
+                <Link to="/register" onClick={handleNavClick}
+                  className="flex-1 py-2 text-center text-sm font-semibold text-white bg-green-600 rounded-lg">
+                  Register
+                </Link>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </nav>

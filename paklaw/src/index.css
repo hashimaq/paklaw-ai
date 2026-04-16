@@ -1,16 +1,19 @@
-@import 'tailwindcss';
+@import "tailwindcss";
+
+@variant dark (&:where(.dark, .dark *));
 
 @layer base {
+  * {
+    transition-property: background-color, border-color, color, fill, stroke;
+    transition-duration: 200ms;
+    transition-timing-function: ease;
+  }
+
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
   }
 
   body {
-    @apply antialiased;
-  }
-
-  * {
-    transition-property: background-color, border-color, color;
-    transition-duration: 200ms;
+    -webkit-font-smoothing: antialiased;
   }
 }

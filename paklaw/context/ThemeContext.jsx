@@ -4,22 +4,31 @@ const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
   const [dark, setDark] = useState(() => {
-    return localStorage.getItem("paklaw-theme") === "dark";
+    try {
+      return localStorage.getItem("paklaw-theme") === "dark";
+    } catch {
+      return false;
+    }
   });
 
   useEffect(() => {
     const root = document.documentElement;
     if (dark) {
+      root.classList.remove("light");
       root.classList.add("dark");
-      localStorage.setItem("paklaw-theme", "dark");
     } else {
       root.classList.remove("dark");
-      localStorage.setItem("paklaw-theme", "light");
+      root.classList.add("light");
     }
+    try {
+      localStorage.setItem("paklaw-theme", dark ? "dark" : "light");
+    } catch {}
   }, [dark]);
 
+  const toggleTheme = () => setDark(prev => !prev);
+
   return (
-    <ThemeContext.Provider value={{ dark, setDark }}>
+    <ThemeContext.Provider value={{ dark, setDark, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );
